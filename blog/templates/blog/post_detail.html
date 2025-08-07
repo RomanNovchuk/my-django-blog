@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ post.title }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans">
+  <div class="max-w-3xl mx-auto py-10 px-4">
+    
+    <h1 class="text-4xl font-bold text-blue-700 mb-4">{{ post.title }}</h1>
+    <p class="text-lg text-gray-700 mb-6">{{ post.content }}</p>
+
+    <hr class="my-6">
+
+    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Коментарі</h2>
+
+    {% for comment in comments %}
+      {% include 'blog/comment.html' with comment=comment post=post form=form %}
+    {% empty %}
+      <p class="text-gray-500 italic">Коментарів поки немає.</p>
+    {% endfor %}
+
+    <hr class="my-8">
+
+    <h3 class="text-xl font-semibold text-gray-800 mb-3">Новий коментар</h3>
+    <form id="new-comment-form" method="post" class="space-y-4 bg-white p-4 rounded shadow">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <input type="hidden" name="parent_id" value="" id="parent_id">
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">Надіслати</button>
+    </form>
+
+    <button type="button" id="generate-comment-btn" class="mt-4 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">
+      🤖 Згенерувати коментар
+    </button>
+
+    <p class="mt-8"><a href="{% url 'post_list' %}" class="text-blue-600 hover:underline">← Назад</a></p>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    function toggleReplyForm(commentId) {
+      const form = document.getElementById('reply-form-' + commentId);
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function deleteComment(commentId) {
+      if (!confirm("Ви впевнені, що хочете видалити цей коментар?")) return;
+
+      fetch(`/ajax/comment/${commentId}/delete/`, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'Content-Type': 'application/json',
+        },
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          const el = document.getElementById('comment-' + commentId);
+          if (el) el.innerHTML = '<em class="text-gray-400 italic">Цей коментар було видалено.</em>';
+        } else {
+          alert(data.error || 'Помилка при видаленні.');
+        }
+      })
+      .catch(() => alert('Помилка мережі'));
+    }
+
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+          cookie = cookie.trim();
+          if (cookie.startsWith(name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const generateBtn = document.getElementById('generate-comment-btn');
+      if (generateBtn) {
+        generateBtn.addEventListener('click', () => {
+          const postTitle = "{{ post.title|escapejs }}";
+
+          fetch("{% url 'generate_comment' %}", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCookie('csrftoken'),
+            },
+            body: JSON.stringify({ post_title: postTitle }),
+          })
+          .then(response => response.json())
+          .then(data => {
+            const textarea = document.querySelector('#new-comment-form textarea[name="content"]');
+            if (textarea) {
+              textarea.value = data.comment;
+            } else {
+              alert('Textarea не знайдено');
+            }
+          })
+          .catch(() => alert('Помилка мережі'));
+        });
+      }
+    });
+  </script>
+</body>
+</html>

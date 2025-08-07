@@ -1,0 +1,55 @@
+<div id="comment-{{ comment.id }}"
+     class="bg-white rounded-lg shadow p-4 mb-4 animate-fade-in
+            {% if comment.parent %}ml-6 border-l-2 border-gray-200{% endif %}">
+
+  {% if comment.is_deleted %}
+    <em class="text-gray-400 italic">Цей коментар було видалено.</em>
+  {% else %}
+    <div class="flex items-start gap-3">
+
+      <img src="https://api.dicebear.com/7.x/personas/svg?seed={{ comment.user.username }}"
+           alt="avatar"
+           class="w-10 h-10 rounded-full object-cover">
+
+      <div class="flex-1">
+
+        <p class="text-sm text-gray-600 mb-1">
+          <strong class="text-gray-800">{{ comment.user.username }}</strong>
+          <span class="ml-2 text-gray-400 text-xs">
+            {{ comment.created_at|date:"d.m.Y H:i" }}
+          </span>
+        </p>
+        <p class="text-gray-800">{{ comment.content }}</p>
+
+
+        <div class="mt-2 flex gap-3 text-sm text-blue-600">
+          {% if comment.user == request.user %}
+            <button onclick="deleteComment({{ comment.id }}); return false;"
+                    class="hover:underline text-red-600">🗑 Видалити</button>
+          {% endif %}
+
+          <a href="#" onclick="toggleReplyForm({{ comment.id }}); return false;" class="hover:underline">
+            💬 Відповісти
+          </a>
+        </div>
+
+
+        <div id="reply-form-{{ comment.id }}" class="mt-3 hidden">
+          <form method="post" action="{% url 'post_detail' post.slug %}" class="space-y-2">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <input type="hidden" name="parent_id" value="{{ comment.id }}">
+            <button type="submit" class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition">
+              Надіслати відповідь
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+
+  {% for reply in comment.replies.all %}
+    {% include 'blog/comment.html' with comment=reply post=post form=form %}
+  {% endfor %}
+</div>

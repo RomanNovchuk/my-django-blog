@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Видалити пост</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+
+  <div class="bg-white p-8 rounded shadow-md w-full max-w-md">
+    <h1 class="text-2xl font-bold mb-4 text-red-600">Видалити пост: "{{ post.title }}"</h1>
+    <p class="mb-6 text-gray-700">Ти впевнений, що хочеш видалити цей пост? Цю дію не можна скасувати.</p>
+
+    <form method="post" class="flex justify-between items-center">
+      {% csrf_token %}
+      <button type="submit"
+              class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded transition">
+        Так, видалити
+      </button>
+      <a href="{% url 'post_list' %}"
+         class="text-blue-600 hover:underline ml-4">
+        Скасувати
+      </a>
+    </form>
+  </div>
+
+</body>
+</html>
