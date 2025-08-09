@@ -13,6 +13,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from decouple import config
 from openai import OpenAI
+from rest_framework import viewsets
+from .serializers import PostSerializer
 
 
 
@@ -109,6 +111,10 @@ def post_detail(request, slug):
         'comments': comments,
         'form': form,
     })
+
+class PostViewSet(viewsets.ModelViewSet):
+    queryset = Post.objects.all()
+    serializer_class = PostSerializer
 
 
 
