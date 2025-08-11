@@ -5,7 +5,6 @@ from django.contrib import admin
 
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
     path('', views.post_list, name='post_list'),
     path('accounts/login/', auth_views.LoginView.as_view(), name='login'),
     path('create/', views.create_post, name='create_post'),
